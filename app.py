@@ -21,6 +21,17 @@ events = [
 # Create a new event from JSON input
 @app.route("/events", methods=["POST"])
 def create_event():
+    data = request.get_json()
+
+    if not data or "title" not in data:
+        return jsonify({"error": "Missing 'title' in request body"}), 400
+    
+    new_id = max((event.id for event in events), default=0) + 1
+
+    new_event = Event(new_id, data["title"])
+    events.append(new_event)
+
+    return jsonify(new_event.to_dict()), 201
     # TODO: Task 2 - Design and Develop the Code
 
     # TODO: Task 3 - Implement the Loop and Process Each Element
